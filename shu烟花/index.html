@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SHU YAMINO</title>
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #1a1a2e;
+            background-image: url('bg.jpg');
+            background-size: auto 115%;
+            background-position: 100% 0;
+            box-shadow: inset 0 0 0 10px #bc91e7;
+            font-family: sans-serif;
+            overflow: hidden;
+        }
+
+        #fireBtn {
+            padding: 20px 40px;
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+            background: linear-gradient(135deg, #c084fc, #8b5cf6);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            z-index: 2;
+        }
+
+        #fireBtn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 10px rgba(139, 92, 246, 0.6);
+        }
+
+        #fireBtn:active {
+            transform: scale(0.95);
+        }
+
+        #fireworks-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .flying-element {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            transition: all 1s ease-out;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 50px;
+            line-height: 1;
+        }
+
+        .flying-element img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+    </style>
+</head>
+<body>
+
+    <button id="fireBtn">🎆 释放SHU YAMINO 🎆</button>
+    <div id="fireworks-container"></div>
+
+    <script>
+        const btn = document.getElementById('fireBtn');
+        const container = document.getElementById('fireworks-container');
+
+        // 🟢 第一步：创建音效对象 (请确保文件夹里有 sound.mp3 这个文件)
+        const fireSound = new Audio('sound.mp3');
+
+        const ELEMENTS_LIST = [
+            'character.png', 'character.png','character.png', 'character.png','character.png',
+            '🎆', '✨', '🌈','👟','☯️'
+        ];
+
+        btn.addEventListener('click', (e) => {
+            // 🟢 第二步：每次点击时，重置并播放音效
+            fireSound.currentTime = 0; // 防止连点时音效延迟卡顿
+            fireSound.play().catch(error => {
+                // 如果没找到音效文件，控制台会温和提示，不会导致页面崩溃
+                console.log("⚠️ 未找到 sound.mp3 或浏览器禁止自动播放");
+            });
+
+            const rect = btn.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            const count = 30;
+
+            for (let i = 0; i < count; i++) {
+                const randomItem = ELEMENTS_LIST[Math.floor(Math.random() * ELEMENTS_LIST.length)];
+
+                let el = document.createElement('div');
+                el.className = 'flying-element';
+
+                if (randomItem.includes('.')) {
+                    const img = document.createElement('img');
+                    img.src = randomItem;
+                    img.draggable = false;
+                    el.appendChild(img);
+                } else {
+                    el.textContent = randomItem;
+                }
+
+                el.style.left = centerX + 'px';
+                el.style.top = centerY + 'px';
+                container.appendChild(el);
+
+                const angle = Math.random() * Math.PI * 2;
+                const distance = 150 + Math.random() * 900;
+                const dx = Math.cos(angle) * distance;
+                const dy = Math.sin(angle) * distance - (Math.random() * 150);
+                const scale = 0.5 + Math.random() * 0.8;
+                const rotation = Math.random() * 720 - 360;
+
+                const animation = el.animate([
+                    { transform: `translate(0, 0) scale(0.5) rotate(0deg)`, opacity: 1 },
+                    { transform: `translate(${dx}px, ${dy}px) scale(${scale}) rotate(${rotation}deg)`, opacity: 0 }
+                ], {
+                    duration: 1000 + Math.random() * 1500,
+                    easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)'
+                });
+
+                animation.onfinish = () => {
+                    el.remove();
+                };
+            }
+        });
+    </script>
+</body>
+</html>
